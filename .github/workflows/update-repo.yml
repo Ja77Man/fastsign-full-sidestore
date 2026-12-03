@@ -26,16 +26,23 @@ jobs:
 
       - name: Download source repository
         run: |
-          curl \
-            --fail \
-            --silent \
-            --show-error \
-            --location \
-            --retry 3 \
-            --retry-all-errors \
-            --max-time 300 \
-            "https://fastsign.dev/repo.json" \
-            --output repo.download.json
+          download_repo() {
+            curl \
+              --fail \
+              --silent \
+              --show-error \
+              --location \
+              --retry 3 \
+              --max-time 300 \
+              --remove-on-error \
+              --output repo.download.json \
+              "$1"
+          }
+
+          if ! download_repo "https://fastsign.dev/repo.json"; then
+            echo "FastSign download failed. Trying the IPARR cached feed."
+            download_repo "https://iparr.amirulandalib.eu.org/mirror/fastsign.json"
+          fi
 
       - name: Build repo.json and repo2.json
         run: |
